@@ -1,0 +1,32 @@
+# Local environment config (machine-specific absolute paths)
+.env
+
+# Local build logs
+build*.log
+
+# Mongo data dir — bind-mounted from docker-compose.yml
+src/db/
+
+# Container /tmp bind mount
+src/tmp/
+
+# Node
+src/app/node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.Python
+db.sqlite3
+# SQLite stub Django creates on startup (unused — data lives in Mongo)
+src/rest/mydatabase
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
