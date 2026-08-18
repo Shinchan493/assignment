@@ -1,15 +1,10 @@
 # set base image (host OS)
-# Pinned to -buster: the floating python:3.8 tag now resolves to Debian 12
-# (bookworm), which has no libssl1.1 — a hard dependency of mongodb-org 4.4
-# (installed below from a buster repo). Pinning keeps base OS and mongo repo
-# on the same Debian release.
+# buster: last Debian base with libssl1.1, required by mongodb-org 4.4 below
 FROM python:3.8-buster
 
 RUN rm /bin/sh && ln -s /bin/bash /bin/sh
 
-# Buster is EOL and its packages moved off the live mirrors, so point apt at
-# archive.debian.org. Archived Release files are no longer refreshed, so skip
-# the Valid-Until check.
+# buster is EOL — use archived mirrors and skip their stale Valid-Until dates
 RUN sed -i 's|deb.debian.org|archive.debian.org|g; s|security.debian.org|archive.debian.org|g' /etc/apt/sources.list && \
     echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99no-check-valid-until
 
@@ -30,8 +25,7 @@ RUN apt-get install -y mongodb-org
 # Install Yarn
 RUN apt-get install -y yarn
 
-# pip already ships with the python:3.8 image; easy_install no longer exists
-# in modern setuptools, so the old `easy_install pip` step is gone.
+# pip already ships with the base image
 
 
 ENV ENV_TYPE staging
@@ -44,6 +38,5 @@ ENV PYTHONPATH=$PYTHONPATH:/src/
 # copy the dependencies file to the working directory
 COPY src/requirements.txt .
 
-# install dependencies (generous timeout/retries — some wheels are >10MB and
-# slow mirrors can stall past pip's 15s default)
+# install dependencies (generous timeout/retries for large wheels on slow mirrors)
 RUN pip install --timeout 120 --retries 10 -r requirements.txt

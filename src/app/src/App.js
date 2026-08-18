@@ -10,12 +10,12 @@ export function App() {
   const [submitError, setSubmitError] = useState(null);
 
   const handleSubmit = async (event) => {
-    event.preventDefault(); // stop the browser's full-page form submission
+    event.preventDefault();
     setSubmitting(true);
     setSubmitError(null);
     try {
       await addTodo(description.trim());
-      setDescription(''); // clear only after the server confirmed the create
+      setDescription('');
     } catch (err) {
       setSubmitError(err.message);
     } finally {

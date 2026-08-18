@@ -17,8 +17,6 @@ from django.urls import re_path
 from .views import TodoListView
 
 urlpatterns = [
-    # Optional trailing slash: the brief calls `POST http://localhost:8000/todos`
-    # (no slash). With only 'todos/', Django's APPEND_SLASH would answer with a
-    # 301 redirect — and a redirected POST loses its body.
+    # Accept /todos and /todos/ — a 301 redirect would drop the POST body.
     re_path(r'^todos/?$', TodoListView.as_view(), name='todos'),
 ]

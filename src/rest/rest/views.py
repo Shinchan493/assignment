@@ -36,11 +36,10 @@ class TodoListView(APIView):
         try:
             todo = self.todo_service.create_todo(request.data)
         except ValueError as exc:
-            # Client sent a bad payload — their fault, tell them why.
             logger.warning("Rejected invalid todo payload: %s", exc)
             return Response({"error": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
         except PyMongoError:
-            # DB failure — our fault, log details but keep the response generic.
+            # Don't leak DB details to clients.
             logger.exception("Failed to create todo")
             return Response(
                 {"error": DB_ERROR_MESSAGE},
