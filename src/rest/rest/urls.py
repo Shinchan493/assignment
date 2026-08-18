@@ -13,9 +13,12 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
-from django.urls import path, include
+from django.urls import re_path
 from .views import TodoListView
 
 urlpatterns = [
-    path('todos/', TodoListView.as_view(), name='signup'),
+    # Optional trailing slash: the brief calls `POST http://localhost:8000/todos`
+    # (no slash). With only 'todos/', Django's APPEND_SLASH would answer with a
+    # 301 redirect — and a redirected POST loses its body.
+    re_path(r'^todos/?$', TodoListView.as_view(), name='todos'),
 ]
